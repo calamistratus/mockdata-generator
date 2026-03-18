@@ -1,0 +1,30 @@
+services:
+  oltp_db:
+    image: postgres:18.1
+    env_file:
+      - .env
+    container_name:
+      ${OLTP_CONTAINER_NAME}
+    restart: always
+    shm_size: 128mb
+    volumes:
+      - ./oltp:/var/lib/postgresql/18/docker
+    ports:
+      - '${OLTP_PORT_OUTER}:${OLTP_PORT_INNER}'
+    environment:
+      POSTGRES_PASSWORD: ${OLTP_PASSWORD}
+      POSTGRES_USER: ${OLTP_USER}
+      POSTGRES_DB: ${OLTP_DB}
+
+  mockdata:
+    build: ./mockdata
+    env_file:
+      - .env
+    container_name:
+      ${MOCKDATA_CONTAINER_NAME}
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    environment:
+      - PYTHONUNBUFFERED=1 #for python to actually print something
+

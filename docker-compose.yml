@@ -15,7 +15,6 @@ services:
       POSTGRES_PASSWORD: ${OLTP_PASSWORD}
       POSTGRES_USER: ${OLTP_USER}
       POSTGRES_DB: ${OLTP_DB}
-
   mockdata:
     build: ./mockdata
     env_file:
@@ -27,4 +26,6 @@ services:
     tty: true
     environment:
       - PYTHONUNBUFFERED=1 #for python to actually print something
+    depends_on:
+      - oltp_db
 

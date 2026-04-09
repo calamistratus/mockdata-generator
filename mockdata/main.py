@@ -4,7 +4,7 @@ import time
 from numpy import random
 from sqlalchemy.orm import sessionmaker, Mapped, mapped_column, DeclarativeBase
 from sqlalchemy import create_engine, TIMESTAMP, String, Float, BigInteger, Integer
-
+from zoneinfo import ZoneInfo
 
 class Base(DeclarativeBase):
     pass
@@ -59,9 +59,9 @@ suffixes = ['Mk1', 'Mk2', 'Mk3', 'electric boogaloo', '3000', 'remade', 'sequel'
 customer_names = ['john', 'maxim', 'fred', 'karl', 'franz']
 
 
-def main_fast():
-    """Faster version using bulk insert for better performance"""
+def main():
     print("Starting fast data generation...")
+    samara_tz = ZoneInfo('Europe/Samara')
     url = r'postgresql+psycopg2://calamistratus:12345@oltp_db:5432/postgres'
     engine = create_engine(url)
     session = sessionmaker(engine)
@@ -77,7 +77,7 @@ def main_fast():
                     'company': random.choice(company_names),
                     'price': round(random.uniform(10, 5000), 2),
                     'country': random.choice(countries),
-                    'updated_at': datetime.now(timezone.utc)
+                    'updated_at': datetime.now(samara_tz)
                 })
             session.bulk_insert_mappings(Products, products_data)
             session.commit()
@@ -93,9 +93,9 @@ def main_fast():
                     'birth_date': datetime(random.randint(1950, 2005),
                                            random.randint(1, 12),
                                            random.randint(1, 28),
-                                           tzinfo=timezone.utc),
+                                           tzinfo=samara_tz),
                     'country': random.choice(countries),
-                    'updated_at': datetime.now(timezone.utc)
+                    'updated_at': datetime.now(samara_tz)
                 })
             session.bulk_insert_mappings(Customers, customers_data)
             session.commit()
@@ -113,8 +113,8 @@ def main_fast():
                     'customer_id': int(random.choice(customer_ids)),
                     'product_id': int(random.choice(product_ids)),
                     'qty': int(random.randint(1, 100)),
-                    'placed_at': datetime.now(timezone.utc),
-                    'updated_at': datetime.now(timezone.utc)
+                    'placed_at': datetime.now(samara_tz),
+                    'updated_at': datetime.now(samara_tz)
                 })
 
             session.bulk_insert_mappings(Sales, sales_data)
@@ -123,4 +123,4 @@ def main_fast():
             print(f'Generated {batch_size} sale rows')
 
 if __name__ == "__main__":
-    main_fast()
+    main()
